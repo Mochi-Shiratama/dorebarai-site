@@ -2,31 +2,250 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>どれ払い｜どれ払い</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>どれ払い｜レジの前で、どれで払うか迷わない</title>
+<meta name="description" content="お店と金額を入れるだけ。持っているスマホ決済・クレジットカード・電子マネーを、ポイント還元の目安が多い順に並べる無料アプリ。会員登録不要。">
+<meta property="og:title" content="どれ払い｜レジの前で、どれで払うか迷わない">
+<meta property="og:description" content="お店と金額を入れるだけ。持っている支払い方法を、ポイント還元の目安が多い順に並べる無料アプリ。">
+<meta property="og:type" content="website">
+<link rel="icon" href="img/icon.png">
 <style>
-  :root { color-scheme: light dark; --fg: #1b1f23; --sub: #5c6670; --bg: #f5f6f8; --card: #fff; --line: #d8dde2; --accent: #0b6e4f; }
-  @media (prefers-color-scheme: dark) { :root { --fg: #e8eaed; --sub: #a0a8b0; --bg: #15181b; --card: #1e2226; --line: #33393f; --accent: #4fc39a; } }
-  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.8 system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; }
-  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
-  header { font-weight: 700; color: var(--accent); font-size: 20px; }
-  nav { font-size: 14px; color: var(--sub); margin: 8px 0 24px; }
-  nav a { color: var(--accent); }
-  h1 { font-size: 24px; margin: 0 0 4px; }
-  .updated { color: var(--sub); font-size: 14px; margin: 0 0 24px; }
-  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 4px 20px; margin: 0 0 16px; }
-  h2 { font-size: 17px; margin: 16px 0 4px; }
-  p { margin: 8px 0; }
-  ol { padding-left: 1.4em; }
+/* 配置の考え方：アプリの緑と「いちばんお得」の金色だけを使う。左に言葉、右に実際の画面。カモメが案内役として各段に出る。明るい表示に固定（アプリと同じ） */
+:root {
+  color-scheme: light;
+  --ink: #12261e;
+  --muted: #56675f;
+  --paper: #f5f8f4;
+  --white: #ffffff;
+  --green: #0b6e4f;
+  --green-deep: #08513a;
+  --green-soft: #e3f0e8;
+  --gold: #c08a12;
+  --gold-soft: #fff5d9;
+  --line: #dbe5de;
+  --font: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+  --radius: 22px;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.85 var(--font); font-feature-settings: "palt"; letter-spacing: .02em; }
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--green); }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+
+/* 上の帯 */
+.top { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid transparent; }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; padding-block: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; color: var(--ink); text-decoration: none; letter-spacing: .04em; }
+.brand img { width: 34px; height: 34px; border-radius: 9px; }
+.soon { font-size: 13px; font-weight: 700; color: var(--green); background: var(--green-soft); padding: 4px 12px; border-radius: 999px; }
+
+/* はじめの段 */
+.hero { padding-block: 40px 72px; overflow: hidden; }
+.hero .wrap { display: grid; grid-template-columns: 1.05fr .95fr; gap: 40px; align-items: center; }
+.eyebrow { display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: .12em; color: var(--green); margin: 0 0 14px; }
+h1 { font-size: clamp(34px, 5.6vw, 60px); line-height: 1.28; font-weight: 800; letter-spacing: -.01em; margin: 0 0 20px; text-wrap: balance; }
+h1 .mark { background: linear-gradient(transparent 62%, var(--gold-soft) 62%); }
+.lead { font-size: clamp(16px, 1.7vw, 19px); color: var(--muted); margin: 0 0 24px; max-width: 30em; }
+.points { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 0; margin: 0 0 30px; list-style: none; font-weight: 700; font-size: 15px; }
+.points li { display: flex; align-items: center; gap: 6px; }
+.points li::before { content: ""; width: 18px; height: 18px; border-radius: 50%; background: var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 12px no-repeat; flex: none; }
+.stores { display: flex; flex-wrap: wrap; gap: 12px; }
+.store { display: flex; flex-direction: column; justify-content: center; min-width: 168px; padding: 10px 18px; border-radius: 14px; background: var(--ink); color: var(--white); line-height: 1.35; }
+.store small { font-size: 11px; opacity: .75; letter-spacing: .06em; }
+.store b { font-size: 16px; }
+.store.wait { background: var(--white); color: var(--ink); border: 1.5px solid var(--line); }
+.note { font-size: 13px; color: var(--muted); margin: 14px 0 0; }
+
+.stage { position: relative; display: flex; justify-content: center; padding-top: 64px; }
+.stage::before { content: ""; position: absolute; width: 88%; aspect-ratio: 1; max-width: 460px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, var(--green-soft), transparent 68%); top: 6%; }
+.phone { position: relative; width: min(300px, 74vw); border-radius: 38px; background: #0f1b16; padding: 9px; box-shadow: 0 30px 60px -20px rgba(8, 81, 58, .45), 0 10px 20px -10px rgba(0,0,0,.25); }
+.phone img { border-radius: 30px; }
+.stage .gull { position: absolute; z-index: 2; width: min(150px, 30vw); left: max(0px, calc(50% - 250px)); top: -8px; transform: rotate(-6deg); filter: drop-shadow(0 8px 10px rgba(0,0,0,.12)); }
+.bubble { position: absolute; z-index: 2; right: max(0px, calc(50% - 250px)); bottom: 70px; background: var(--white); border: 2px solid var(--gold); color: var(--ink); font-weight: 800; font-size: 14px; padding: 8px 14px; border-radius: 16px 16px 4px 16px; box-shadow: 0 8px 20px -8px rgba(0,0,0,.2); }
+.bubble span { color: var(--gold); }
+
+/* 3つの手順 */
+.steps { background: var(--white); border-block: 1px solid var(--line); padding-block: 64px; }
+.kicker { font-size: 13px; font-weight: 700; letter-spacing: .12em; color: var(--green); margin: 0 0 8px; }
+h2 { font-size: clamp(26px, 3.6vw, 38px); line-height: 1.4; font-weight: 800; margin: 0 0 32px; text-wrap: balance; }
+.flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; counter-reset: step; padding: 0; margin: 0; list-style: none; }
+.flow li { counter-increment: step; position: relative; padding: 26px 24px 24px; border-radius: var(--radius); background: var(--paper); }
+.flow li::before { content: counter(step); display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--green); color: var(--white); font-weight: 800; font-size: 18px; margin-bottom: 14px; }
+.flow h3 { font-size: 19px; margin: 0 0 6px; }
+.flow p { margin: 0; color: var(--muted); font-size: 15px; }
+
+/* 画面ごとの説明 */
+.feature { padding-block: 72px; }
+.feature .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+.feature.flip .text { order: 2; }
+.feature .text { min-width: 0; }
+.feature h2 { margin-bottom: 16px; }
+.feature p { color: var(--muted); margin: 0 0 14px; max-width: 32em; }
+.shot { position: relative; display: flex; justify-content: center; }
+.shot .phone { width: min(270px, 70vw); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 18px 0 0; list-style: none; }
+.chips li { font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 999px; background: var(--green-soft); color: var(--green-deep); }
+.chips li.gold { background: var(--gold-soft); color: #7a5600; }
+
+/* 安心して使えるように */
+.trust { padding-block: 64px; background: var(--green-deep); color: var(--white); }
+.trust h2 { color: var(--white); }
+.trust .kicker { color: #9fd8bf; }
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.grid4 div { padding: 22px; border-radius: var(--radius); background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); }
+.grid4 h3 { font-size: 17px; margin: 0 0 6px; }
+.grid4 p { margin: 0; font-size: 14px; color: #cfe6da; line-height: 1.75; }
+.grid4 small { display: block; margin-top: 6px; font-size: 12px; color: #a9cdbb; }
+
+/* おわり */
+.end { padding-block: 64px 40px; text-align: center; }
+.end img { width: 150px; margin: 0 auto 8px; }
+.end h2 { margin-bottom: 10px; }
+.end p { color: var(--muted); margin: 0 auto 22px; }
+.end .stores { justify-content: center; }
+footer { border-top: 1px solid var(--line); padding-block: 28px 40px; font-size: 13px; color: var(--muted); }
+footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 12px; }
+footer p { margin: 4px 0; }
+
+@media (max-width: 860px) {
+  .hero .wrap, .feature .wrap { grid-template-columns: 1fr; gap: 36px; }
+  .feature.flip .text { order: 0; }
+  .flow { grid-template-columns: 1fr; }
+  .grid4 { grid-template-columns: 1fr 1fr; }
+  .hero { padding-block: 24px 56px; }
+}
+@media (max-width: 520px) {
+  .grid4 { grid-template-columns: 1fr; }
+  .stage { padding-top: 92px; }
+  .stage .gull { width: 104px; top: 0; left: 4px; }
+  .store { min-width: 0; flex: 1 1 140px; }
+  .bubble { bottom: 40px; font-size: 13px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage .gull { animation: float 5s ease-in-out infinite; }
+  @keyframes float { 50% { transform: rotate(-3deg) translateY(-8px); } }
+}
 </style>
 </head>
 <body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="img/icon.png" alt="" width="34" height="34">どれ払い</a>
+    <span class="soon">公開準備中</span>
+  </div>
+</header>
+
 <main>
-<header>どれ払い</header>
-<nav><a href="privacy.html">プライバシーポリシー</a> ・ <a href="terms.html">利用規約</a> ・ <a href="disclaimer.html">免責事項</a> ・ <a href="delete-account.html">データの削除</a></nav>
-<h1>どれ払い</h1>
-<p>キャッシュレス決済の還元を比べるアプリです。</p>
-<ul><li><a href="privacy.html">プライバシーポリシー</a></li><li><a href="terms.html">利用規約</a></li><li><a href="disclaimer.html">免責事項</a></li><li><a href="delete-account.html">データの削除</a></li></ul>
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">キャッシュレス還元の比較アプリ</p>
+      <h1>レジの前で、<br><span class="mark">どれで払うか</span><br>もう迷わない。</h1>
+      <p class="lead">お店と金額を入れるだけ。持っているスマホ決済・クレジットカード・電子マネーを、ポイント還元の目安が多い順に並べます。</p>
+      <ul class="points"><li>無料</li><li>会員登録不要</li><li>カード番号不要</li></ul>
+      <div class="stores">
+        <span class="store wait"><small>Android</small><b>Google Play で近日公開</b></span>
+        <span class="store wait"><small>iPhone</small><b>App Store は準備中</b></span>
+      </div>
+    </div>
+    <div class="stage">
+      <img class="gull" src="img/gull-full.webp" alt="" width="520" height="520">
+      <div class="phone"><img src="img/screen-result.webp" alt="アプリの画面（名前は架空のもの）：東京都港区のまちかどマートで1,000円払うとき、あおぞらカードが60ポイント・30円相当でいちばんお得（目安）、どこどこペイとぴよぴよペイが5円相当" width="600" height="1204"></div>
+      <div class="bubble">1,000円で <span>30円相当</span>（目安）</div>
+    </div>
+  </div>
+</section>
+
+<section class="steps" aria-labelledby="steps-h">
+  <div class="wrap">
+    <p class="kicker">使い方</p>
+    <h2 id="steps-h">はじめに選んで、あとは入れるだけ</h2>
+    <ol class="flow">
+      <li><h3>持っているものを選ぶ</h3><p>手持ちのスマホ決済・カード・電子マネーと、ポイントカードを選びます。最初の1回だけです。</p></li>
+      <li><h3>お店と金額を入れる</h3><p>お店は名前・業種・地図から。金額は 500円・1,000円 のボタンでも入れられます。</p></li>
+      <li><h3>多い順に並ぶ</h3><p>還元の目安が多い順に出ます。エントリーが要るキャンペーンも、その場で分かります。</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="feature" aria-labelledby="f1">
+  <div class="wrap">
+    <div class="text">
+      <p class="kicker">お店を選ぶ</p>
+      <h2 id="f1">コンビニも、近くの飲食店も</h2>
+      <p>800を超えるお店から、名前や業種、地図で選べます。よく行くお店はお気に入りに。住んでいる市区町村を入れると、その地域だけのキャンペーンや商品券も比べます。</p>
+      <ul class="chips"><li>コンビニ</li><li>スーパー</li><li>ドラッグストア</li><li>飲食店</li><li>家電量販店</li></ul>
+    </div>
+    <div class="shot">
+      <div class="phone"><img src="img/screen-input.webp" alt="アプリの画面（名前は架空のもの）：お店にまちかどマート、市区町村に東京都港区、金額に1000円を入れたところ" width="600" height="1204" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<section class="feature flip" aria-labelledby="f2">
+  <div class="wrap">
+    <div class="text">
+      <p class="kicker">キャンペーン</p>
+      <h2 id="f2">エントリー忘れに、気づける</h2>
+      <p>持っている支払い方法のキャンペーンのうち、まだエントリーしていないものを先に並べます。</p>
+      <ul class="chips"><li class="gold">エントリーがまだ</li><li>すぐ使える</li><li>プレミアム付商品券</li><li>自治体の還元（一部の地域）</li></ul>
+    </div>
+    <div class="shot">
+      <div class="phone"><img src="img/screen-campaigns.webp" alt="アプリの画面（名前は架空のもの）：キャンペーンの一覧を開いたところ。どこどこペイの冬の30%還元キャンペーンが、エントリーがまだの印つきで出ている" width="600" height="1204" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<section class="feature" aria-labelledby="f3">
+  <div class="wrap">
+    <div class="text">
+      <p class="kicker">ひと手間で増える分</p>
+      <h2 id="f3">あといくら増えるかも分かる</h2>
+      <p>比べた結果の下に、エントリーしたときや、まだ持っていないカードを作ったときに増える額の目安が出ます。</p>
+      <ul class="chips"><li>ポイントカードの分も計算</li><li>株主優待を引いて比べる</li><li>キャンペーンの上限の残り</li></ul>
+    </div>
+    <div class="shot">
+      <div class="phone"><img src="img/screen-upside.webp" alt="アプリの画面（名前は架空のもの）：比べた結果の下を開いたところ。まだ持っていないそよかぜカードを作ると、今の1位より40円相当多いという目安と、その条件" width="600" height="1204" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<section class="trust" aria-labelledby="trust-h">
+  <div class="wrap">
+    <p class="kicker">プライバシーと公平さ</p>
+    <h2 id="trust-h">安心して使えるように</h2>
+    <div class="grid4">
+      <div><h3>カード番号不要</h3><p>入れるのは支払い方法の名前だけ。口座や暗証番号も入力しません。支払いや送金の機能もありません。</p></div>
+      <div><h3>特定の会社を優先しない</h3><p>決まった決済サービスやカードを上に並べることはしません。順位は還元額の目安だけで決まります。</p></div>
+      <div><h3>公開情報から計算</h3><p>各社が公開している条件をもとにした目安です。計算に AI は使っていません。</p></div>
+      <div><h3>名前や連絡先は送らない</h3><p>名前・メールアドレス・電話番号・現在地は、運営者に送りません。<small>※お問い合わせのメールを除きます</small></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="end">
+  <div class="wrap">
+    <h2>公開まで、もう少しお待ちください</h2>
+    <p>公開したら、このページにストアへのリンクを載せます。</p>
+    <div class="stores">
+      <span class="store wait"><small>Android</small><b>Google Play で近日公開</b></span>
+      <span class="store wait"><small>iPhone</small><b>App Store は準備中</b></span>
+    </div>
+  </div>
+</section>
 </main>
+
+<footer>
+  <div class="wrap">
+    <nav aria-label="規約など"><a href="privacy.html">プライバシーポリシー</a><a href="terms.html">利用規約</a><a href="disclaimer.html">免責事項</a><a href="delete-account.html">データの削除</a></nav>
+    <p>表示する還元額は公開情報をもとにした目安です。お支払いの前に、各社の公式ページで条件を確かめてください。</p>
+    <p>どれ払いは、各決済サービス・ポイントサービスの事業者や自治体、株主優待の発行会社とは関係のない非公式のアプリです。画面の写真に出るお店・支払い方法の名前は、説明のための架空のものです。</p>
+    <p>運営：しらたま余白。お問い合わせ：<a href="mailto:shiratama.yohaku@gmail.com">shiratama.yohaku@gmail.com</a></p>
+  </div>
+</footer>
 </body>
 </html>
